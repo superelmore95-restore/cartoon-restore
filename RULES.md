@@ -18,6 +18,8 @@ Set by the user, relayed through Main. These override convenience.
 11. Every finished version carries our ownership inside the file: the copyright, owner, year and episode name in the file's metadata, plus a recorded hash of each delivered file, and each new version is registered for copyright through the official route. Two things follow and both are binding: the metadata goes in at the encode, so it is part of every output the workflow produces, and nothing visible is added to the picture - a frame from our output must look exactly like the graded frame, with no logo on it.
 
 12. Once the workflow is ready, choose the strongest tools available for the job - open source only - and work frame by frame to the highest professional quality. Speed is not a goal: never trade quality for time.
+13. Audio is restored to the same standard as the picture: noise, hum and crackle removed, range widened and tonally balanced as far as the source allows, normalised for streaming; never invent frequencies the source does not have. Two versions are produced for each episode - a natural clean one and a processed modern one - and the one he approves becomes the standard for all 19.
+14. Everything leaves at a professional standard. The bar is a commercial OTT streaming platform, not a test and not a draft: if a frame, a sound or a file is not professional, it does not ship. (user, 20 Dec 2026: "ابدأ شغل وتذكر عايزين احترافية")
 
 ## His eight colour sliders (17 Dec 2026), applied verbatim
 
