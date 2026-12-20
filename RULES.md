@@ -7,13 +7,15 @@ Set by the user, relayed through Main. These override convenience.
 3. Nothing below 1080 is downloaded or kept, for NEW downloads. Clarified by the user through Main at 05:33 on 17 Dec: the rule governs new downloads only, and what we already hold stays. All 25 archive.org originals stay where they are, including the 640x480 ones. Any new 360 or sub-1080 download is measured, recorded, then deleted. Never substitute 720 for a missing 1080.
 4. His colour sliders are applied verbatim, with no softening folded in. Offer a softened variant only as a separate switch.
 5. No working around rate limits, paywalls or a site's stated terms.
-6. dlbunny.com is cancelled completely (user, 17 Dec 2026 05:23 EET: "cancel this site completely, with its files"). No downloads from it, ever, for any title, unless he names it again himself. All files that came from it were deleted.
+6. No visible watermark anywhere on the picture. The HOTMAGIC+ mark lives inside the file, not on top of the frames - he does not want a watermark drawn over the image ("مش عايز واتر مارك!! عايز علامة رقمية جوا الملف نفسه"). Any other party's watermark is still removed wherever it appears, and dlbunny.com stays cancelled completely (user, 17 Dec 2026 05:23 EET: "cancel this site completely, with its files"): no downloads from it, ever, for any title, unless he names it again himself, and every file that came from it was deleted.
 7. youtubetoolkit.com (https://youtubetoolkit.com/tools/en/video-downloader-4k) is the named source for the rest of the playlist, as a standing daily job: try every day until every episode is downloaded, take only what the site's own free allowance gives that day, never work around its limit, its captcha or a premium prompt, and report to Main after each run. 1080 only. From 17 Dec 2026 this job lives on the long-lived task agent agent-01MA10TJ32GESA5SZ5ZMVDMKH6 (daily 09:00 Cairo); this task agent no longer fetches and must not run that job in parallel.
 8. The playlist copies are the master source now. Keep every one of them safe and durable; do not delete or overwrite them.
 
 9. The work runs on the GitHub workflow with its tools: the workflow is a rule. Nothing counts as final unless it came out of the GitHub workflow, and no work starts until it runs. That makes the workflow the gate for anything called final; a local run is a test bed only, never the deliverable.
 
 10. Every finished episode produces one HLS output carrying all the quality renditions for streaming, plus a single mp4 file for download. The mp4 is not optional: the app's download path writes the body to <id>.mp4.enc and rejects anything whose first bytes are not an mp4 ftyp box, so an HLS playlist can never be the download.
+
+11. Every finished version carries our ownership inside the file: the copyright, owner, year and episode name in the file's metadata, plus a recorded hash of each delivered file, and each new version is registered for copyright through the official route. Two things follow and both are binding: the metadata goes in at the encode, so it is part of every output the workflow produces, and nothing visible is added to the picture - a frame from our output must look exactly like the graded frame, with no logo on it.
 
 ## His eight colour sliders (17 Dec 2026), applied verbatim
 
