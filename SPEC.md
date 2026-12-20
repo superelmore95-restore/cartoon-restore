@@ -103,6 +103,21 @@ can be made, and the ladder is derived from it.
   nothing is published until an episode is fully done still stands.
 - If a rendition fails or is missing, the episode is not delivered as complete.
 
+### When a character mask is needed
+
+> A shot needs a mask when a single character covers more than 10 percent of the frame.
+> (his decision, relayed 21 Dec 2026, message `phonemsg-01MAAXR3QY515J4KGS2PMCH70E`)
+
+This is the rule that decides where the character mask is drawn, and it is his ruling, not a
+tolerance we chose. Masks exist to keep a character's own colours out of the grade, so a shot only
+needs one when the character is big enough in the frame for his colours to be the picture. Below
+the line the shot is graded whole, character included, and that is correct rather than a
+compromise.
+
+His two reference cases: the table scene at 3:45 needs no isolation, with five characters whose
+largest is 3.3 percent of the frame; the Bluto frame at 3:20 needs one, where he is 41.1 percent.
+The rule sits between them with room on both sides. Nothing else in the nine orders changes.
+
 ---
 
 ## What the pipeline reads
