@@ -102,46 +102,78 @@ jobs:
           done
           echo "-- hashes recorded in out/SHA256SUMS.txt"
 
-      - name: Package the HLS set
+      # Delivery step, per SPEC.md "The delivery step" and the delivery-params block.
+      # It runs after the episode has been graded, measured and QA'd, and only from the
+      # master. The master is never replaced. Nothing is published here.
+      - name: Deliver the platform ladder (HLS 1080p/720p/360p + 1080p MP4 fallback)
         env:
           EP: ${{ inputs.episode }}
         run: |
           set -euo pipefail
           MASTER="out/${EP}_1080p_hisgrade.mp4"
-          H="out/hls"
-          mkdir -p "$H"
-          # Three renditions in one HLS set (rule 10). The 1080p variant is the master
-          # itself, rewrapped into segments without a second encode; the two smaller
-          # ones are encoded from the finished master.
-          ffmpeg -hide_banner -y -i "$MASTER" -map 0:v -map 0:a -c copy \
-            -f hls -hls_time 6 -hls_playlist_type vod \
-            -hls_segment_filename "$H/1080p_%05d.ts" "$H/1080p.m3u8"
-          ffmpeg -hide_banner -y -i "$MASTER" -map 0:v -map 0:a -vf scale=1280:720 \
-            -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p -c:a aac -b:a 128k -ar 48000 \
-            -f hls -hls_time 6 -hls_playlist_type vod \
-            -hls_segment_filename "$H/720p_%05d.ts" "$H/720p.m3u8"
-          ffmpeg -hide_banner -y -i "$MASTER" -map 0:v -map 0:a -vf scale=854:480 \
-            -c:v libx264 -crf 21 -preset medium -pix_fmt yuv420p -c:a aac -b:a 96k -ar 48000 \
-            -f hls -hls_time 6 -hls_playlist_type vod \
-            -hls_segment_filename "$H/480p_%05d.ts" "$H/480p.m3u8"
+          H="out/delivery/hls"
+          mkdir -p "$H" out/delivery
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MASTER")
+          echo "master: $MASTER  duration: $DUR s"
+
+          # 1080p rendition: encoded once at the spec bitrate, then used twice - segmented
+          # for HLS and kept as the single MP4 fallback. Audio is copied from the master,
+          # never re-encoded, so every rendition carries the master's own track.
+          ffmpeg -hide_banner -y -i "$MASTER" -map 0:v -map 0:a \
+            -vf "scale=1920:1080:flags=lanczos" -c:v libx264 -b:v 5000k -maxrate 5350k -bufsize 10000k \
+            -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart \
+            "out/delivery/${EP}_1080p.mp4"
+          ffmpeg -hide_banner -y -i "out/delivery/${EP}_1080p.mp4" -map 0:v -map 0:a -c copy \
+            -f hls -hls_time 4 -hls_playlist_type vod -hls_flags independent_segments \
+            -hls_segment_filename "$H/1080p_%05d.ts" "$H/1080p.m3u8"
+
+          # 720p and 360p: encoded from the master, audio copied.
+          for R in 720 360; do
+            case "$R" in
+              720) BR=2800k; MAX=3000k; BUF=5600k ;;
+              360) BR=800k;  MAX=860k;  BUF=1600k ;;
+            esac
+            ffmpeg -hide_banner -y -i "$MASTER" -map 0:v -map 0:a \
+              -vf "scale=-2:${R}:flags=lanczos" -c:v libx264 -b:v "$BR" -maxrate "$MAX" -bufsize "$BUF" \
+              -preset slow -pix_fmt yuv420p -c:a copy \
+              -f hls -hls_time 4 -hls_playlist_type vod -hls_flags independent_segments \
+              -hls_segment_filename "$H/${R}p_%05d.ts" "$H/${R}p.m3u8"
+          done
+
+          # One master playlist for the three renditions.
           : > "$H/master.m3u8"
           echo "#EXTM3U" >> "$H/master.m3u8"
           echo "#EXT-X-VERSION:3" >> "$H/master.m3u8"
-          for V in 1080p 720p 480p; do
+          for V in 1080p 720p 360p; do
             case "$V" in
               1080p) RES=1920x1080 ;;
               720p)  RES=1280x720 ;;
-              480p)  RES=854x480 ;;
+              360p)  RES=640x360 ;;
             esac
             BYTES=$(du -cb "$H/${V}_"*.ts | tail -1 | cut -f1)
             BW=$(python3 -c "print(int($BYTES*8/$DUR*1.15))")
             echo "#EXT-X-STREAM-INF:BANDWIDTH=${BW},RESOLUTION=${RES},CODECS=\"avc1.640028,mp4a.40.2\"" >> "$H/master.m3u8"
             echo "${V}.m3u8" >> "$H/master.m3u8"
-            echo "-- ${V}: $(du -cb "$H/${V}_"*.ts | tail -1 | cut -f1) bytes"
           done
-          echo "-- hls total: $(du -sb "$H" | cut -f1) bytes"
           cat "$H/master.m3u8"
+
+          # A missing or empty rendition means the episode is not delivered as complete.
+          FAIL=0
+          for V in 1080p 720p 360p; do
+            if [ ! -s "$H/${V}.m3u8" ]; then echo "MISSING playlist: ${V}.m3u8"; FAIL=1; fi
+            N=$(ls "$H/${V}_"*.ts 2>/dev/null | wc -l)
+            if [ "$N" -lt 1 ]; then echo "MISSING segments: ${V}"; FAIL=1; fi
+            echo "-- ${V}: ${N} segments, $(du -cb "$H/${V}_"*.ts | tail -1 | cut -f1) bytes"
+          done
+          if [ ! -s "out/delivery/${EP}_1080p.mp4" ]; then echo "MISSING mp4 fallback"; FAIL=1; fi
+          if [ "$FAIL" -ne 0 ]; then echo "delivery incomplete - episode not delivered"; exit 1; fi
+
+          # The master is untouched: prove it against the hash taken before delivery.
+          if [ -f out/SHA256SUMS.txt ]; then
+            (cd out && sha256sum -c SHA256SUMS.txt)
+          fi
+          echo "-- delivery: $(du -sb out/delivery | cut -f1) bytes"
+          echo "-- hls total: $(du -sb "$H" | cut -f1) bytes"
 
       - name: Upload the episode as an artifact
         uses: actions/upload-artifact@v4

@@ -12,3 +12,6 @@ cleanup, in one action.
 - `tools/grade.env` holds the eight sliders as named knobs. They are the user's
   numbers, applied verbatim.
 - No secrets are stored in this repository and none are needed.
+- `SPEC.md` is the spec of record: his rules in his own words, the delivery step, and the two
+  machine-read blocks (`spec-params` for the render, `delivery-params` for the ladder). The
+  workflow applies the render block as it is and the delivery block after QA.
