@@ -59,8 +59,20 @@ jobs:
           GRADE="eq=gamma=${G_GAMMA}:contrast=${G_CONTRAST}:brightness=${G_BRIGHTNESS}:saturation=${G_SATURATION},curves=all='${G_CURVES}',vibrance=intensity=${G_VIBRANCE},colorbalance=gm=${G_TINT},unsharp=5:5:${G_SHARPEN}"
           CLEAN="deflicker=mode=am:size=10,hqdn3d=${G_HQDN3D},deblock=filter=${G_DEBLOCK}:block=8,deband=${G_DEBAND}"
           TAIL="colorlevels=rimin=${G_BLACK}:gimin=${G_BLACK}:bimin=${G_BLACK},cas=${G_CAS}"
-          AUD="highpass=f=70,afftdn=nr=${G_NR}:nf=-30,loudnorm=I=-16:TP=-1.5:LRA=11"
           T=(); [ -n "$START" ] && T+=(-ss "$START"); [ -n "$DUR" ] && T+=(-t "$DUR")
+          # Audio version B, the standard he chose on 20 Dec 2026: high-pass, denoise,
+          # presence, high shelf, gentle compression, two-pass loudness. A is a fallback.
+          if [ "${G_AUD_VERSION}" = "A" ]; then
+            AUD_BASE="highpass=f=${G_AUD_HP},afftdn=nr=8:nf=-40"
+          else
+            AUD_BASE="highpass=f=${G_AUD_HP},afftdn=nr=${G_AUD_NR}:nf=${G_AUD_NF},equalizer=f=${G_AUD_PRESENCE_HZ}:t=q:w=1.0:g=${G_AUD_PRESENCE_DB},equalizer=f=${G_AUD_SHELF_HZ}:t=h:w=0.7:g=${G_AUD_SHELF_DB},${G_AUD_COMP}"
+          fi
+          LOUD="loudnorm=I=${G_AUD_I}:TP=${G_AUD_TP}:LRA=${G_AUD_LRA}"
+          # Pass one: measure. Pass two: apply the measurement linearly so dynamics survive.
+          MEAS=$(ffmpeg -hide_banner -nostats "${T[@]}" -i "$SRC" -map 0:a -af "${AUD_BASE},${LOUD}:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+          read -r MI MT ML MB MO <<<"$(printf '%s' "$MEAS" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['input_i'], d['input_tp'], d['input_lra'], d['input_thresh'], d['target_offset'])")"
+          echo "measured: I=$MI TP=$MT LRA=$ML thresh=$MB offset=$MO"
+          AUD="${AUD_BASE},${LOUD}:measured_I=${MI}:measured_TP=${MT}:measured_LRA=${ML}:measured_thresh=${MB}:offset=${MO}:linear=true"
           ffmpeg -hide_banner -y "${T[@]}" -i "$SRC" \
             -filter_complex "[0:v]${CLEAN},${GRADE},${TAIL}[v];[0:a]${AUD}[a]" \
             -map "[v]" -map "[a]" -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p \
