@@ -17,6 +17,8 @@ Set by the user, relayed through Main. These override convenience.
 
 11. Every finished version carries our ownership inside the file: the copyright, owner, year and episode name in the file's metadata, plus a recorded hash of each delivered file, and each new version is registered for copyright through the official route. Two things follow and both are binding: the metadata goes in at the encode, so it is part of every output the workflow produces, and nothing visible is added to the picture - a frame from our output must look exactly like the graded frame, with no logo on it.
 
+12. Once the workflow is ready, choose the strongest tools available for the job - open source only - and work frame by frame to the highest professional quality. Speed is not a goal: never trade quality for time.
+
 ## His eight colour sliders (17 Dec 2026), applied verbatim
 
     Exposure     4
