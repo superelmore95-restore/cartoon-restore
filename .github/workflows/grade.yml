@@ -65,7 +65,7 @@ jobs:
           if [ "${G_AUD_VERSION}" = "A" ]; then
             AUD_BASE="highpass=f=${G_AUD_HP},afftdn=nr=8:nf=-40"
           else
-            AUD_BASE="highpass=f=${G_AUD_HP},afftdn=nr=${G_AUD_NR}:nf=${G_AUD_NF},equalizer=f=${G_AUD_PRESENCE_HZ}:t=q:w=1.0:g=${G_AUD_PRESENCE_DB},equalizer=f=${G_AUD_SHELF_HZ}:t=h:w=0.7:g=${G_AUD_SHELF_DB},${G_AUD_COMP}"
+            AUD_BASE="highpass=f=${G_AUD_HP},afftdn=nr=${G_AUD_NR}:nf=${G_AUD_NF},equalizer=f=${G_AUD_PRESENCE_HZ}:t=q:w=1.0:g=${G_AUD_PRESENCE_DB},equalizer=f=${G_AUD_SHELF_HZ}:t=h:w=0.7:g=${G_AUD_SHELF_DB},acompressor=${G_AUD_COMP}"
           fi
           LOUD="loudnorm=I=${G_AUD_I}:TP=${G_AUD_TP}:LRA=${G_AUD_LRA}"
           # Pass one: measure. Pass two: apply the measurement linearly so dynamics survive.
