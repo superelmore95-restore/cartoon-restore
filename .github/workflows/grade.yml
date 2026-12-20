@@ -1,0 +1,83 @@
+name: grade-episode
+
+# workflow_dispatch only. Nothing here fires on push, on a tag, or on a schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: 'Episode slug, e.g. spree-lunch'
+        required: true
+        type: string
+      source_url:
+        description: 'Public URL of the 1920x1080 source (leave blank if the file is already committed)'
+        required: false
+        type: string
+      start:
+        description: 'Start time in seconds (blank = whole file)'
+        required: false
+        type: string
+      duration:
+        description: 'Seconds to process (blank = whole file)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Fetch source if a URL was given
+        if: ${{ inputs.source_url != '' }}
+        env:
+          SRC: ${{ inputs.source_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl -fsSL --retry 3 -o "work/${{ inputs.episode }}_src.mp4" "$SRC"
+
+      - name: Grade, clean and fix audio
+        env:
+          EP: ${{ inputs.episode }}
+          START: ${{ inputs.start }}
+          DUR: ${{ inputs.duration }}
+        run: |
+          set -euo pipefail
+          mkdir -p work out
+          SRC="work/${EP}_src.mp4"
+          if [ ! -f "$SRC" ]; then echo "no source at $SRC"; exit 1; fi
+          # His eight sliders, applied verbatim. Knobs live in tools/grade.env
+          . tools/grade.env
+          GRADE="eq=gamma=${G_GAMMA}:contrast=${G_CONTRAST}:brightness=${G_BRIGHTNESS}:saturation=${G_SATURATION},curves=all='${G_CURVES}',vibrance=intensity=${G_VIBRANCE},colorbalance=gm=${G_TINT},unsharp=5:5:${G_SHARPEN}"
+          CLEAN="deflicker=mode=am:size=10,hqdn3d=${G_HQDN3D},deblock=filter=${G_DEBLOCK}:block=8,deband=${G_DEBAND}"
+          TAIL="colorlevels=rimin=${G_BLACK}:gimin=${G_BLACK}:bimin=${G_BLACK},cas=${G_CAS}"
+          AUD="highpass=f=70,afftdn=nr=${G_NR}:nf=-30,loudnorm=I=-16:TP=-1.5:LRA=11"
+          T=(); [ -n "$START" ] && T+=(-ss "$START"); [ -n "$DUR" ] && T+=(-t "$DUR")
+          ffmpeg -hide_banner -y "${T[@]}" -i "$SRC" \
+            -filter_complex "[0:v]${CLEAN},${GRADE},${TAIL}[v];[0:a]${AUD}[a]" \
+            -map "[v]" -map "[a]" -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -ar 48000 -movflags +faststart "out/${EP}_1080p_hisgrade.mp4"
+
+      - name: Measure the result
+        run: |
+          set -euo pipefail
+          for f in out/*.mp4; do
+            echo "== $f"
+            ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,bit_rate -show_entries format=duration,size -of default=nw=1 "$f"
+            sha256sum "$f"
+          done
+
+      - name: Upload the episode as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.episode }}-1080p-hisgrade
+          path: out/
+          retention-days: 7
