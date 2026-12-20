@@ -32,6 +32,19 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # Guard: this repo carries scripts only. Fail before doing any work if a media file
+      # or a secret-shaped string has got into the tree.
+      - name: Guard - scripts only, no media, no secrets
+        run: |
+          set -euo pipefail
+          MEDIA=$(git ls-files | grep -iE '\.(mp4|m4v|mkv|mov|avi|webm|flv|wmv|mpg|mpeg|ts|m2ts|m3u8|wav|mp3|m4a|aac|ac3|eac3|flac|ogg|opus|png|jpe?g|gif|webp|bmp|tiff?|psd|exr|dpx|zip|tar|tgz|7z|rar|ckpt|pth|pt|onnx|safetensors|bin)$' || true)
+          if [ -n "$MEDIA" ]; then echo "media or binary tracked in the repo:"; echo "$MEDIA"; exit 1; fi
+          # the pattern lives in this file, so this file is excluded from its own scan
+          SECRETS=$(git grep -nIE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|KGAT_[A-Za-z0-9]{10,}|BEGIN [A-Z ]*PRIVATE KEY|K00[A-Za-z0-9+/]{20,}|AKIA[0-9A-Z]{16})' -- . ':!.github/workflows/grade.yml' || true)
+          if [ -n "$SECRETS" ]; then echo "secret-shaped string in the tree:"; echo "$SECRETS"; exit 1; fi
+          echo "guard passed: $(git ls-files | wc -l) tracked files, no media, no secret-shaped strings"
+
+
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
