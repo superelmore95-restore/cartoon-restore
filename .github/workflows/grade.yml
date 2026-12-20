@@ -195,4 +195,4 @@ jobs:
         with:
           name: ${{ inputs.episode }}-1080p-hisgrade
           path: out/
-          retention-days: 7
+          retention-days: 1
