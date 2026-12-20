@@ -64,16 +64,27 @@ jobs:
           ffmpeg -hide_banner -y "${T[@]}" -i "$SRC" \
             -filter_complex "[0:v]${CLEAN},${GRADE},${TAIL}[v];[0:a]${AUD}[a]" \
             -map "[v]" -map "[a]" -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p \
-            -c:a aac -b:a 192k -ar 48000 -movflags +faststart "out/${EP}_1080p_hisgrade.mp4"
+            -c:a aac -b:a 192k -ar 48000 -movflags +faststart \
+            -metadata title="${EP}" \
+            -metadata artist="HOTMAGIC+" \
+            -metadata copyright="(c) 2026 HOTMAGIC+" \
+            -metadata album="HOTMAGIC+" \
+            -metadata date="2026" \
+            -metadata comment="HOTMAGIC+ restoration, episode ${EP}, 2026" \
+            "out/${EP}_1080p_hisgrade.mp4"
 
       - name: Measure the result
         run: |
           set -euo pipefail
+          : > out/SHA256SUMS.txt
           for f in out/*.mp4; do
             echo "== $f"
             ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,bit_rate -show_entries format=duration,size -of default=nw=1 "$f"
-            sha256sum "$f"
+            echo "-- embedded metadata"
+            ffprobe -v error -show_entries format_tags -of default=nw=1 "$f"
+            sha256sum "$f" | tee -a out/SHA256SUMS.txt
           done
+          echo "-- hashes recorded in out/SHA256SUMS.txt"
 
       - name: Upload the episode as an artifact
         uses: actions/upload-artifact@v4
