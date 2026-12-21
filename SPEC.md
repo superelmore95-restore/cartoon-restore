@@ -133,6 +133,18 @@ the line perfect, which raised the question of keeping it on close shots only; a
 out entirely. **The 10:56 ruling is the one that stands.** The line is not a look option, not a
 setting, and not to be offered to him again.
 
+### Inside a mask the character comes from the source frame
+
+The mask does not protect the graded character; it replaces it. Inside the mask the pixels are the
+untouched source frame, exactly as the print has them. Outside the mask the background carries the
+grade, with the saturation ceiling that keeps it from clipping. So the character's colours are the
+print's colours, not the grade's.
+
+This is how order 2 is applied. It came from an error he caught: the first version kept the graded
+pixels inside the mask, so every character read orange and red. Measured on the table frame at 3:45,
+saturation inside the masks is 0.337 in the source, 0.339 in the look and 0.675 in the grade.
+(21 Dec 2026)
+
 ---
 
 ## What the pipeline reads
