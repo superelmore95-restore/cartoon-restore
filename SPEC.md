@@ -118,6 +118,21 @@ His two reference cases: the table scene at 3:45 needs no isolation, with five c
 largest is 3.3 percent of the frame; the Bluto frame at 3:20 needs one, where he is 41.1 percent.
 The rule sits between them with room on both sides. Nothing else in the nine orders changes.
 
+### The character outline: no drawn line, on any shot
+
+> Leave it out entirely. No line anywhere, close shots or wide.
+> (his ruling of 21 Dec 2026, 10:56 EET, relayed the same minute)
+
+No outline is drawn around a character anywhere in the look. Not on close shots, not on wide shots,
+and not thinner. The mask boundary is left exactly as the composite leaves it, and where the edge
+between character and background is visible it is reported and shown, never covered with a stroke.
+
+The history matters so this is not reopened: on 21 Dec at 01:55 a 2 px black line was added to the
+Bluto frame; at 10:45 he said the black line ruins the shots; at 10:47 he called the Bluto frame with
+the line perfect, which raised the question of keeping it on close shots only; at 10:56 he ruled it
+out entirely. **The 10:56 ruling is the one that stands.** The line is not a look option, not a
+setting, and not to be offered to him again.
+
 ---
 
 ## What the pipeline reads
