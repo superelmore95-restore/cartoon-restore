@@ -145,6 +145,23 @@ pixels inside the mask, so every character read orange and red. Measured on the 
 saturation inside the masks is 0.337 in the source, 0.339 in the look and 0.675 in the grade.
 (21 Dec 2026)
 
+### The character is not re-lit either - the look, settled
+
+> الغي اضائة الشخصيات، هما حلوين زي ماهما
+> Cancel the character lighting, they are fine as they are.
+> (his message, 21 Dec 2026, relayed the same hour)
+
+No lighting harmonisation, no colour pull, no exposure lift inside the mask. The character is the
+source frame's pixels and nothing else. The background is the only thing that carries the grade.
+
+A harmonisation pass was built and shown on 21 Dec at three strengths (a light field from the
+background applied as a gamma exposure, plus a 3 percent colour pull toward the surround); he
+cancelled it the same hour. It stays out of the look pass.
+
+**The look, settled on 21 Dec 2026:** characters exactly as the source frame, no drawn outline
+anywhere, background graded rich with the saturation ceiling. That is what the look pass produces,
+and the sample clip is the first thing rendered in it.
+
 ---
 
 ## What the pipeline reads
